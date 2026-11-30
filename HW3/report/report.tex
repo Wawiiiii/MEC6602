@@ -1,0 +1,956 @@
+% MEC6602E Homework 3 report: airfoil analysis (NACA 2412, RAE 2822) and wing design (NL-VLM).
+% Limit: 5 pages + appendices (cover page and lists not counted in the arabic numbering).
+% Compile from HW3/report:  pdflatex report.tex  (run it twice: table of contents, lists, references)
+\documentclass[12pt,a4paper]{article}
+
+% Packages (same as HW2/report/report.tex)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=1.9cm}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% not installed on the lab machines (j5015): loaded only where available (Overleaf has it)
+\IfFileExists{siunitx.sty}{\usepackage{siunitx}}{}
+\usepackage{hyperref} % last, as recommended
+\hypersetup{hidelinks}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small, labelfont=bf, skip=3pt}
+\captionsetup[sub]{skip=1pt}
+% tighter space around floats (5-page limit)
+\setlength{\intextsep}{6pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{6pt}
+
+% numbering down to paragraphs (1.1.1.1), also in the table of contents
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+\begin{document}
+
+% Cover page
+\pagenumbering{Alph} % cover page: own page numbers, no clash with page 1 of the body
+\begin{titlepage}
+    \begin{flushright}
+        \includegraphics[width=0.4\textwidth]{poly_logo_fr.png}
+    \end{flushright}
+    \vspace*{3cm}
+    \begin{center}
+        {\LARGE \textbf{MEC6602E -- Transonic Aerodynamics}} \\[0.5cm]
+        {\Large Homework 3: Airfoil analysis and wing design} \\[2cm]
+
+        \textbf{Massil Hecham} \\[0.2cm]
+        Matricule: 2180237 \\[2cm]
+        \textbf{Rawi Hlayhel} \\[0.2cm]
+        Matricule: 2218487 \\[2cm]
+
+        \textbf{Homework presented to Mr. Frédéric Plante} \\[1cm]
+        Due date: December 2$^\text{nd}$ 2026
+    \end{center}
+\end{titlepage}
+
+% Table of contents and lists (roman page numbers)
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\clearpage
+
+% Report body (arabic page numbers from 1)
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Skeleton: sections follow the homework items; filled one at a time.
+% Methods named only; every method and criterion is detailed in the appendices.
+\section{Methods}\label{sec:methods}
+
+Both airfoils are analysed with three methods of increasing cost. The Hess--Smith panel method
+(HSPM) solves the incompressible potential flow with a surface discretization only, and its result is
+corrected to the Mach number of each case with the Prandtl--Glauert rule, as described in
+Appendix~\ref{app:hspm}. The 2D Euler equations are solved with an implicit finite-volume Euler solver.
+
+The limits of each airfoil are read from the surface pressure and the drag of these solutions.
+Appendix~\ref{app:valarezo} gives the Valarezo criterion used for the maximum lift,
+Appendix~\ref{app:buffet} the criterion on the isentropic Mach number at the shock foot used for the
+buffet onset, and Appendix~\ref{app:dragrise} the evaluation of the critical and drag-divergence Mach
+numbers on a fixed-lift Mach sweep.
+The same criteria are applied to the HSPM + Prandtl--Glauert and to the Euler solutions, with two
+differences: the HSPM + Prandtl--Glauert solution has no shock, so its buffet estimate uses the maximum
+isentropic Mach number, and it has no drag, so the drag-divergence Mach number comes from the Euler
+solutions and the Korn equation only. The Euler drag is inviscid: wave drag plus a small numerical drag.
+
+\section{NACA 2412}\label{sec:naca}
+
+This section presents the four airfoil analyses of the NACA~2412: the maximum lift at $M_\infty=0.2$,
+the polar at $M_\infty=0.5$, the buffet onset at $M_\infty=0.7$, and the drag rise and buffet limit at
+$C_L=0.6$, each computed with HSPM + Prandtl--Glauert and with Euler. The Euler results are computed on
+the provided $513\times513$ O-grid.
+
+\subsection{\texorpdfstring{Maximum lift, $M_\infty=0.2$}{Maximum lift, M = 0.2}}
+
+The maximum lift is $C_{L,\max}=2.11$ at $\alpha_{\max}=15.2^\circ$ with Euler and 2.13 at
+$15.45^\circ$ with HSPM + Prandtl--Glauert. Appendix~\ref{app:naca_M02} shows the polars and the
+Valarezo criterion. The two methods agree because the flow is nearly incompressible, so the panel
+method is valid at this Mach number and, being much faster than Euler, is the efficient choice. Both
+values are inviscid estimates.
+
+\subsection{\texorpdfstring{Polar at $M_\infty=0.5$}{Polar at M = 0.5}}
+
+The polars are shown in Figure~\ref{fig:naca_M05}. The
+Prandtl--Glauert lift is slightly below the Euler lift. Above about $5^\circ$, the suction peak at the
+leading edge becomes supersonic and a small shock forms behind it, which the Prandtl--Glauert correction
+cannot represent. In the Euler solution, this leading-edge shock reaches the buffet criterion at
+$\alpha=6.79^\circ$, $C_L=1.27$; Appendix~\ref{app:naca_M05} shows the isentropic Mach number and the
+buffet criterion. HSPM + Prandtl--Glauert is therefore a good and much cheaper estimate of
+this polar at moderate angles of attack, while the Euler solution is needed at high angles.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{naca_cl_M05.png}
+  \caption{NACA 2412 polar at $M_\infty=0.5$.}
+  \label{fig:naca_M05}
+\end{figure}
+
+\subsection{\texorpdfstring{Buffet onset, $M_\infty=0.7$}{Buffet onset, M = 0.7}}
+
+The buffet onset is at $C_{L,\mathrm{buf}}=0.65$, $\alpha_{\mathrm{buf}}=1.25^\circ$ with Euler.
+Appendix~\ref{app:naca_M07} shows the polars and the buffet criterion. The flow is transonic over most
+of the polar, and the Prandtl--Glauert estimate, $C_{L,\mathrm{buf}}=0.84$, lies outside the validity of
+the correction: at this Mach number the Euler solution is required.
+
+\subsection{\texorpdfstring{Drag rise and buffet limit, $C_L=0.6$}{Drag rise and buffet limit, CL = 0.6}}
+
+At fixed lift, as the Mach number increases, the flow first becomes sonic, then the drag rises, and
+finally the shock reaches the buffet criterion. Appendix~\ref{app:naca_CL06} details how each of these
+three limits is evaluated along the sweep.
+
+\subsubsection{Critical Mach number}
+
+The flow first becomes sonic at $M_{cr}=0.629$ with Euler and at 0.648 with HSPM + Prandtl--Glauert.
+Up to this point the flow is subsonic and the correction is valid, so the panel method gives a
+reasonable estimate. It is the only limit of the sweep that it can give, since it has no shock and no
+drag.
+
+\subsubsection{Drag divergence}
+
+With Euler, the drag-divergence Mach number is $M_{DD}=0.682$ with the slope criterion and 0.690 with
+the 20-count criterion. The Korn equation with $\kappa_A=0.87$ gives 0.690, in agreement with the Euler
+results: for this conventional section, it predicts the drag divergence at no cost.
+
+\subsubsection{Buffet limit}
+
+With Euler, the shock reaches the buffet criterion at $M_\infty=0.710$. The NACA~2412 therefore reaches
+drag divergence only about 0.06 in Mach after the critical Mach number, and buffet 0.02 later. Only the
+Euler solutions can give this limit.
+
+\section{RAE 2822}\label{sec:rae}
+
+The transonic airfoil chosen is the RAE~2822, a supercritical section and a classic test case for
+transonic flow~\cite{agard138}, with coordinates from the UIUC database~\cite{uiuc}. Its geometry is
+given in Appendix~\ref{app:rae_geom}. This section presents items 3 and 4 for this airfoil, computed with
+HSPM + Prandtl--Glauert and with Euler. The Euler results are computed on a $513\times257$ O-grid
+generated with the hyperbolic mesher.
+
+\subsection{\texorpdfstring{Buffet onset, $M_\infty=0.7$}{Buffet onset, M = 0.7}}
+
+The buffet onset is at $C_{L,\mathrm{buf}}=1.01$, $\alpha_{\mathrm{buf}}=3.11^\circ$ with Euler.
+Appendix~\ref{app:rae_M07} shows the polars and the buffet criterion. The Prandtl--Glauert estimate,
+$C_{L,\mathrm{buf}}=0.67$ at $1.88^\circ$, is far too low: the correction amplifies the suction peak at
+the leading edge and cannot represent the weak shock of the supercritical section. At this Mach number
+the Euler solution is required.
+
+\subsection{\texorpdfstring{Drag rise and buffet limit, $C_L=0.6$}{Drag rise and buffet limit, CL = 0.6}}
+
+At fixed lift, as the Mach number increases, the flow first becomes sonic, then the drag rises, and
+finally the shock reaches the buffet criterion. Appendix~\ref{app:rae_CL06} details how each of these
+three limits is evaluated along the sweep.
+
+\subsubsection{Critical Mach number}
+
+The flow first becomes sonic at $M_{cr}=0.657$ with Euler and at 0.597 with HSPM + Prandtl--Glauert.
+The Prandtl--Glauert lift is lower, so it needs a larger angle of attack to reach $C_L=0.6$, which
+deepens the suction peak near the leading edge: the panel method therefore underestimates the critical
+Mach number.
+
+\subsubsection{Drag divergence}
+
+With Euler, the drag-divergence Mach number is $M_{DD}=0.732$ with the slope criterion and 0.742 with
+the 20-count criterion. Between $M_{cr}$ and $M_\infty=0.72$, the supersonic region ends without a shock,
+so the drag stays at its subcritical level well above the critical Mach number. The Korn equation with
+$\kappa_A=0.95$ gives 0.769, 0.03 to 0.04 too high; the Euler results correspond to $\kappa_A\approx0.92$,
+between the conventional and the supercritical values. The Korn equation is therefore not validated for
+this early supercritical section.
+
+\subsubsection{Buffet limit}
+
+With Euler, the shock reaches the buffet criterion at $M_\infty=0.754$, 0.01 to 0.02 in Mach after the
+drag divergence. Only the Euler solutions can give this limit. Appendix~\ref{app:compare} compares these
+results with those of the NACA~2412.
+
+\section{Wing design}\label{sec:wing}
+
+Two wings are designed with the nonlinear vortex lattice method (NL-VLM), coupled with the airfoil
+polars of Sections~\ref{sec:naca} and~\ref{sec:rae}: wing~1 for the maximum lift at $M_\infty=0.2$ at
+sea level, and wing~2 for the minimum drag at $M_\infty=0.78$ at 38\,000\,ft with a weight of
+40\,000\,kg. Both satisfy $b\leq25$\,m, $c_r\geq2.5$\,m, $t/c\geq0.12$ in the streamwise direction,
+$\Lambda\leq25^\circ$ and $S\leq75$\,m$^2$. Each wing uses the airfoil suited to its condition: the
+NACA~2412, which has the higher maximum lift at low speed, and the RAE~2822, whose drag rise and buffet
+are delayed. Appendix~\ref{app:nlvlm} describes the method, the polars of a swept wing, the assumptions
+and the design process: a trapezoidal wing with an optional crank, improved from a deliberately
+sub-optimal baseline by varying the global variables one at a time, then by a compass search on the
+shape variables. Figure~\ref{fig:planforms} shows the baseline and final planforms.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{planforms.png}
+  \caption{Baseline and final planforms of wing 1 (left) and wing 2 (right).}
+  \label{fig:planforms}
+\end{figure}
+
+\subsection{\texorpdfstring{Wing 1: maximum lift at $M_\infty=0.2$}{Wing 1: maximum lift at M = 0.2}}
+
+The objective is the maximum lift $L_{\max}=q_\infty S\,C_{L,\max}$. To keep roll control at the stall,
+the stall must also start inboard, so that the aileron span near the tip keeps a stall margin. The
+baseline, a small swept wing without twist, gives $L_{\max}=255$\,kN and stalls first at the tip, on the
+ailerons. Appendix~\ref{app:wing1} shows each stage of the process. The largest gains come from the
+area, since the lift is proportional to $S$, and from removing the sweep, which lowers the lift and the
+stall angle of the streamwise sections. A larger span then increases the lift further, and the taper
+and washout move the first stall inboard.
+
+The final wing is unswept, with $b=24.5$\,m, $S=75$\,m$^2$, a taper ratio of 0.6 and a small washout at
+the tip. It gives $L_{\max}=419$\,kN, and its first strip stalls near mid-span, with a stall margin left
+on the ailerons. Without this requirement, the process reaches a slightly higher lift, but the whole
+span then stalls almost at once: a docile, inboard stall costs little maximum lift.
+
+\subsection{\texorpdfstring{Wing 2: minimum drag at $M_\infty=0.78$}{Wing 2: minimum drag at M = 0.78}}
+
+The lift equals the weight, and the objective is the drag at this lift. The buffet requirement is that
+no strip reaches the buffet onset angle of its polar at a load factor $n$. The baseline, an unswept wing
+without twist, has a drag of 30.4\,kN: at $M_\infty=0.78$ the RAE~2822 carries a strong shock, with a
+large wave drag, and the wing buffets in level flight. Sweeping the wing by $25^\circ$ lowers the normal
+Mach number to 0.707, which removes most of the wave drag, and the largest span allowed reduces the
+induced drag. The area, taper and washout then reduce the drag a little more, and the compass search
+meets the buffet requirement while reducing the drag further. Appendix~\ref{app:wing2} shows each stage
+of the process.
+
+The final wing has $\Lambda=25^\circ$, $b=25$\,m, $S=75$\,m$^2$, a crank at $\eta=2y/b=0.61$, a taper ratio of
+0.29, and a washout that increases towards the tip. Its drag is 14.8\,kN, about half that of the
+baseline. Its spanload is close to elliptic and its wave drag is small, so the remaining drag is mostly
+induced drag, limited by the span.
+
+\subsubsection{Buffet margin}
+
+A buffet-free load factor of 1.3 cannot be reached within the constraints. The buffet onset of the
+section limits the lift of the most loaded strips, and at the maximum area the best wing found reaches
+buffet at $n=1.19$; a load factor of 1.3 would need a larger area than allowed. The final wing is
+therefore designed for $n=1.15$, the largest round value that can be met, and its buffet onset is at
+$n=1.18$. This margin costs almost no drag compared with a design constrained at 1\,g only.
+
+\subsection{Cross-evaluation}
+
+At cruise, wing~1 buffets in level flight: unswept, its NACA~2412 sections are at the full Mach number of
+0.78, and its drag is about two and a half times that of wing~2; with the RAE~2822, it still buffets.
+At $M_\infty=0.2$, wing~2 gives a clearly lower maximum lift than wing~1, and its first strip stalls
+near the tip, on the ailerons; with the NACA~2412 its maximum lift is higher, but still below that of
+wing~1, so the planform alone already costs lift. The two objectives drive the sweep, the airfoil, the
+taper and the twist in opposite directions: an aircraft with wing~2 needs high-lift devices, and one
+with wing~1 a much lower cruise Mach number. Appendix~\ref{app:cross} gives the values of this
+cross-evaluation.
+
+\subsection{Robustness and discussion}
+
+Both designs lie on an active constraint, so small changes violate it, as Appendix~\ref{app:cross}
+shows. For wing~2, slightly less washout at the crank or at the tip, as an aeroelastic deformation would cause,
+reduces the buffet margin below the requirement, and a slightly higher weight brings a strip past buffet
+onset, while the drag hardly changes. For wing~1, a small change of twist reduces the stall margin of
+the ailerons below the requirement. A practical design would keep a tolerance on these margins, or be optimized over several
+conditions at once.
+
+The process improves the baseline but does not guarantee the optimum: the compass search converges to a
+local minimum near its starting point. The search also exploits the weaknesses of the model: in a first
+run, it reduced the sweep to use a polar computed at a normal Mach number lower than required, which
+underestimated the wave drag and overestimated the buffet margin. A sweep is therefore accepted only
+when a polar exists at its normal Mach number. Finally, the stall and buffet limits come from criteria
+applied to inviscid polars, and the wing is isolated and rigid: the real margins would be smaller.
+
+\vfill
+\noindent{\footnotesize\textit{Note:} This work has been realised with the help of AI, notably to
+generate parts of the code, mainly for the post-processing, as well as for writing and correcting the
+report.\par}
+
+% References: outside sources only, on a new page after the report body
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\bibitem{uiuc} M.~S. Selig, \emph{UIUC Airfoil Coordinates Database}, University of Illinois at Urbana-Champaign,
+\url{https://m-selig.ae.illinois.edu/ads/coord_database.html} (RAE 2822 coordinates, accessed November 2026).
+\bibitem{valarezo} W.~O. Valarezo and V.~D. Chin, ``Method for the prediction of wing maximum lift,''
+\emph{Journal of Aircraft}, vol.~31, no.~1, pp.~103--109, 1994.
+\bibitem{agard138} P.~H. Cook, M.~A. McDonald and M.~C.~P. Firmin, ``Aerofoil RAE 2822 -- pressure distributions,
+and boundary layer and wake measurements,'' in \emph{Experimental Data Base for Computer Program Assessment},
+AGARD AR-138, 1979.
+\end{thebibliography}
+
+\appendix
+% table of contents: appendix titles only, no appendix subsections
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Panel method and Prandtl--Glauert correction}\label{app:hspm}
+
+The HSPM solves the incompressible potential flow, i.e.\ the flow at $M_\infty=0$. The polar at a
+Mach number $M_\infty$ is obtained by correcting this incompressible result with the Prandtl--Glauert
+rule, at the same angle of attack:
+\begin{equation}
+  C_p=\frac{C_{p0}}{\beta},\qquad C_L=\frac{C_{L0}}{\beta},\qquad \beta=\sqrt{1-M_\infty^2},
+  \label{eq:pg}
+\end{equation}
+where the subscript 0 denotes the HSPM solution. A single HSPM angle sweep therefore gives the polars
+at every Mach number. The rule comes from the linearized potential equation and is valid only while
+the flow stays subsonic everywhere, $C_{p,\min}>C_p^*$, with $C_p^*$ defined in Appendix~\ref{app:dragrise}; beyond that point
+it is only a first estimate. The method gives no shock and no wave drag.
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Maximum lift: Valarezo criterion}\label{app:valarezo}
+
+An inviscid solution does not stall: its lift keeps increasing with the angle of attack. The
+Valarezo--Chin method~\cite{valarezo} estimates the stall from the pressure distribution. As $\alpha$
+increases, the suction peak near the leading edge deepens, and the boundary layer has to recover from
+this peak to the trailing-edge pressure. The airfoil stalls when this pressure difference,
+\begin{equation}
+  \Delta C_p(\alpha)=C_{p,TE}(\alpha)-C_{p,\mathrm{peak}}(\alpha),\qquad
+  C_{p,\mathrm{peak}}=\min_{\mathrm{surface}}C_p,\qquad
+  C_{p,TE}=\tfrac12\left(C_{p,TE}^{\,u}+C_{p,TE}^{\,l}\right),
+  \label{eq:valarezo}
+\end{equation}
+reaches a critical value $\Delta C_{p,\mathrm{crit}}$, where $C_{p,TE}^{\,u}$ and $C_{p,TE}^{\,l}$ are
+the pressures on the upper and lower trailing-edge faces (Euler) or panels (HSPM). At $M_\infty=0.2$
+the correlation gives $\Delta C_{p,\mathrm{crit}}=14$ for chord Reynolds numbers
+$Re_c\geq5.5\times10^6$.
+
+The procedure is the following.
+\begin{enumerate}
+  \item Compute the polar $C_L(\alpha_k)$ at $M_\infty=0.2$ and evaluate $\Delta C_p(\alpha_k)$ at each
+    angle with equation~\eqref{eq:valarezo}. For the HSPM, the Prandtl--Glauert rule~\eqref{eq:pg} is
+    applied to $C_p$ first, so that $\Delta C_p=\Delta C_{p0}/\beta$.
+  \item The stall angle $\alpha_{\max}$ is where $\Delta C_p=14$. It is interpolated linearly between
+    the two angles $\alpha_k<\alpha_{\max}<\alpha_{k+1}$ that bracket it:
+    \begin{equation}
+      \alpha_{\max}=\alpha_k+\left(\Delta C_{p,\mathrm{crit}}-\Delta C_{p,k}\right)
+      \frac{\alpha_{k+1}-\alpha_k}{\Delta C_{p,k+1}-\Delta C_{p,k}}.
+      \label{eq:alphamax}
+    \end{equation}
+  \item The maximum lift is the lift of the polar at that angle:
+    \begin{equation}
+      C_{L,\max}=C_L(\alpha_{\max})=C_{L,k}+\left(C_{L,k+1}-C_{L,k}\right)
+      \frac{\alpha_{\max}-\alpha_k}{\alpha_{k+1}-\alpha_k}.
+      \label{eq:clmax}
+    \end{equation}
+\end{enumerate}
+The polar beyond $\alpha_{\max}$ is not physical: the inviscid lift keeps increasing where the real
+airfoil has stalled.
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Buffet onset criterion}\label{app:buffet}
+
+Transonic buffet is caused by the separation of the boundary layer behind a strong shock, which makes
+the shock oscillate. An inviscid solution cannot separate, so the buffet onset is estimated from the
+strength of the shock: buffet starts when the isentropic Mach number reaches 1.3 at the foot of the
+upper-surface shock. Upstream of the shock the flow is isentropic, and $M_{is}$ follows from the
+surface pressure at every point of the surface,
+\begin{equation}
+  \frac{p}{p_\infty}=1+\frac{\gamma}{2}M_\infty^2C_p,\qquad
+  M_{is}=\sqrt{\frac{2}{\gamma-1}\left[\left(1+\frac{\gamma-1}{2}M_\infty^2\right)
+  \left(\frac{p}{p_\infty}\right)^{-\frac{\gamma-1}{\gamma}}-1\right]},
+  \label{eq:mis}
+\end{equation}
+with $\gamma=1.4$.
+
+The procedure is the following.
+\begin{enumerate}
+  \item Compute the polar $C_L(\alpha_k)$ at the Mach number considered and evaluate $M_{is}$ on the
+    surface at each angle with equation~\eqref{eq:mis}.
+  \item Locate the upper-surface shock, where $M_{is}$ falls sharply from above 1 to below 1, and take
+    the shock-foot Mach number $M_{is,\mathrm{sf}}(\alpha_k)$ as the maximum $M_{is}$ just upstream of
+    it. A suction peak at the leading edge that recompresses without a shock is not a shock foot. The
+    HSPM + Prandtl--Glauert solution has no shock, so its maximum upper-surface $M_{is}$ is used instead.
+  \item The buffet-onset angle $\alpha_{\mathrm{buf}}$ is where $M_{is,\mathrm{sf}}=1.3$. It is
+    interpolated linearly between the two angles $\alpha_k<\alpha_{\mathrm{buf}}<\alpha_{k+1}$ that
+    bracket it:
+    \begin{equation}
+      \alpha_{\mathrm{buf}}=\alpha_k+\left(1.3-M_{is,\mathrm{sf},k}\right)
+      \frac{\alpha_{k+1}-\alpha_k}{M_{is,\mathrm{sf},k+1}-M_{is,\mathrm{sf},k}}.
+      \label{eq:alphabuf}
+    \end{equation}
+  \item The buffet-onset lift is the lift of the polar at that angle,
+    $C_{L,\mathrm{buf}}=C_L(\alpha_{\mathrm{buf}})$, interpolated as in equation~\eqref{eq:clmax}.
+\end{enumerate}
+On the fixed-lift Mach sweep, the same interpolation in $M_\infty$ instead of $\alpha$ gives the
+buffet-limit Mach number.
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Critical Mach number and drag divergence}\label{app:dragrise}
+
+Both quantities are Mach numbers, so they are evaluated on a Mach sweep at fixed lift: the Mach number
+$M_{\infty,k}$ is increased and, at each one, the angle of attack is adjusted to keep $C_L=0.6$. The
+drag $C_{D,k}$ and the surface $M_{is}$ of each of these solutions are recorded.
+
+\subsection{Critical pressure coefficient}
+
+The flow at a surface point is sonic, $M_{is}=1$, when its
+pressure coefficient equals the critical value
+\begin{equation}
+  C_p^*=\frac{2}{\gamma M_\infty^2}\left[\left(\frac{2+(\gamma-1)M_\infty^2}{\gamma+1}\right)^{\frac{\gamma}{\gamma-1}}-1\right],
+  \label{eq:cpstar}
+\end{equation}
+which depends only on the free-stream Mach number. Wherever $C_p<C_p^*$, the flow is supersonic, so a
+line at $C_p^*$ on a pressure distribution shows the extent of the supersonic region.
+
+\subsection{Critical Mach number}
+
+The critical Mach number $M_{cr}$ is the free-stream Mach number at
+which the flow first becomes sonic somewhere on the surface, $\max M_{is}=1$, or equivalently
+$C_{p,\min}=C_p^*$. Below $M_{cr}$ the flow is subsonic everywhere; above it, a supersonic region
+appears.
+\begin{itemize}
+  \item Euler: the maximum surface $M_{is}$ of each solution of the sweep is computed with
+    equation~\eqref{eq:mis}, and $M_{cr}$ is interpolated linearly between the two Mach numbers where it
+    crosses 1:
+    \begin{equation}
+      M_{cr}=M_{\infty,k}+\left(1-\max M_{is,k}\right)
+      \frac{M_{\infty,k+1}-M_{\infty,k}}{\max M_{is,k+1}-\max M_{is,k}}.
+      \label{eq:mcr}
+    \end{equation}
+  \item HSPM + Prandtl--Glauert: at each Mach number, the angle giving $C_{L0}(\alpha)/\beta=0.6$ is
+    found on the HSPM polar, and the minimum pressure at that angle is corrected,
+    $C_{p,\min}=C_{p0,\min}/\beta$. $M_{cr}$ is where the curve $C_{p,\min}(M_\infty)$, which decreases
+    with $M_\infty$, crosses the curve $C_p^*(M_\infty)$, which increases with $M_\infty$.
+\end{itemize}
+
+\subsection{Drag-divergence Mach number}
+
+Above $M_{cr}$, the supersonic region ends in a shock. While the
+shock is weak the wave drag is negligible; as the Mach number increases the shock strengthens and the
+drag rises steeply. The drag-divergence Mach number $M_{DD}$ marks the start of this rise. Only the Euler
+solutions give a wave drag; the HSPM + Prandtl--Glauert drag is zero at every Mach number. $M_{DD}$ is
+evaluated in three ways.
+\begin{enumerate}
+  \item \emph{Korn equation.} The empirical relation
+    \begin{equation}
+      M_{DD}+\frac{C_L}{10}+\frac{t}{c}=\kappa_A
+      \label{eq:korn}
+    \end{equation}
+    gives $M_{DD}$ directly from the lift and the thickness ratio, without any flow solution. The
+    technology factor is $\kappa_A=0.87$ for a conventional section (the value given for the NACA
+    6-series, the closest to the NACA~2412) and $\kappa_A=0.95$ for a supercritical section (RAE~2822).
+  \item \emph{Slope criterion.} The slope of the drag curve is computed at each Mach number of the sweep
+    by central differences,
+    \begin{equation}
+      \left.\frac{dC_D}{dM}\right|_k=\frac{C_{D,k+1}-C_{D,k-1}}{M_{\infty,k+1}-M_{\infty,k-1}},
+      \label{eq:slope}
+    \end{equation}
+    and $M_{DD}$ is the Mach number where $dC_D/dM=0.1$ (10 drag counts per 0.01 in Mach), interpolated
+    linearly between the two Mach numbers that bracket it.
+  \item \emph{20-count criterion.} $M_{DD}$ is the Mach number where the drag has risen by 20 counts
+    above its subcritical level,
+    \begin{equation}
+      C_D(M_{DD})=C_{D0}+0.0020,
+      \label{eq:20counts}
+    \end{equation}
+    interpolated linearly between the two Mach numbers that bracket it. $C_{D0}$ is the mean drag of the
+    subcritical points of the sweep, $M_{\infty,k}<M_{cr}$. There, the flow is subsonic everywhere and
+    the wave drag is zero, so for an inviscid solution $C_{D0}$ is the numerical drag of the scheme,
+    nearly constant with the Mach number. The 20 counts above it are therefore wave drag.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{NACA 2412 at \texorpdfstring{$M_\infty=0.2$}{M = 0.2}}\label{app:naca_M02}
+
+The Euler and HSPM + Prandtl--Glauert polars coincide (Figure~\ref{fig:naca_M02}a): the lift slope is
+0.123 per degree and the zero-lift angle $-2.1^\circ$ for both. The Valarezo pressure difference grows
+with the angle of attack (Figure~\ref{fig:naca_M02}b) and reaches $\Delta C_p=14$ at
+$\alpha_{\max}=15.2^\circ$ with Euler and $15.45^\circ$ with HSPM + Prandtl--Glauert
+(equation~\eqref{eq:alphamax}). The lift of each polar at that angle (equation~\eqref{eq:clmax}) gives
+$C_{L,\max}=2.11$ and 2.13.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{naca_cl_M02.png}
+    \caption{Lift coefficient.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{naca_dcp_M02.png}
+    \caption{Valarezo pressure difference.}
+  \end{subfigure}
+  \caption{NACA 2412 at $M_\infty=0.2$.}
+  \label{fig:naca_M02}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{NACA 2412 at \texorpdfstring{$M_\infty=0.5$}{M = 0.5}}\label{app:naca_M05}
+
+The maximum isentropic Mach number on the upper surface grows with the angle of attack
+(Figure~\ref{fig:naca_M05_mis}), and the HSPM + Prandtl--Glauert and Euler values coincide while the flow
+is subsonic. The Euler solution becomes sonic at the leading edge at $\alpha=4.7^\circ$, and from
+$6^\circ$ the supersonic region ends in a shock close to the leading edge. The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is
+1.207 at $\alpha=6^\circ$ and 1.442 at $8^\circ$, so equation~\eqref{eq:alphabuf} gives
+$\alpha_{\mathrm{buf}}=6.79^\circ$, and the Euler polar $C_{L,\mathrm{buf}}=1.27$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth]{naca_mis_M05.png}
+  \caption{NACA 2412 at $M_\infty=0.5$: isentropic Mach number on the upper surface.}
+  \label{fig:naca_M05_mis}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{NACA 2412 at \texorpdfstring{$M_\infty=0.7$}{M = 0.7}}\label{app:naca_M07}
+
+The upper surface is sonic from $\alpha=-1.3^\circ$ ($C_L=0.17$). Above this angle a supersonic region
+ends in a shock, which strengthens and moves towards the trailing edge as the angle increases (Figure~\ref{fig:naca_M07}b).
+The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is 1.275 at $\alpha=1^\circ$ and 1.325 at $1.5^\circ$
+(Figure~\ref{fig:naca_M07}c), so equation~\eqref{eq:alphabuf} gives $\alpha_{\mathrm{buf}}=1.25^\circ$
+and the Euler polar $C_{L,\mathrm{buf}}=0.65$ (Figure~\ref{fig:naca_M07}a). The Prandtl--Glauert lift is
+clearly below the Euler lift, which includes the lift of the supersonic region; its maximum
+isentropic Mach number reaches 1.3 at $2.86^\circ$, $C_L=0.84$, far beyond the sonic limit of the
+correction.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{naca_cl_M07.png}
+    \caption{Lift coefficient.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{naca_cp_M07.png}
+    \caption{Euler pressure coefficient.}
+  \end{subfigure}
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{naca_mis_M07.png}
+    \caption{Isentropic Mach number.}
+  \end{subfigure}
+  \caption{NACA 2412 at $M_\infty=0.7$.}
+  \label{fig:naca_M07}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{NACA 2412 at \texorpdfstring{$C_L=0.6$}{CL = 0.6}}\label{app:naca_CL06}
+
+\subsection{Critical Mach number}
+
+The maximum Euler $M_{is}$ is 0.976 at $M_\infty=0.62$ and 1.030 at
+0.64 (Figure~\ref{fig:naca_CL06}b), so equation~\eqref{eq:mcr} gives $M_{cr}=0.629$. With HSPM +
+Prandtl--Glauert, $C_{p,\min}$ reaches $C_p^*$ at $M_{cr}=0.648$.
+
+\subsection{Drag divergence}
+
+The subcritical points ($M_\infty\leq0.62$) give $C_{D0}=2.7$ counts, so the
+20-count threshold is 22.7 counts, crossed between $M_\infty=0.69$ (22.5 counts) and 0.70 (39.5 counts):
+$M_{DD}=0.690$ (Figure~\ref{fig:naca_CL06}a). The slope of equation~\eqref{eq:slope} is 0.088 at
+$M_\infty=0.68$ and 0.144 at 0.69, which gives $M_{DD}=0.682$. The Korn equation gives
+$M_{DD}=0.87-0.6/10-0.12=0.690$.
+
+\subsection{Buffet limit}
+
+The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is 1.273 at $M_\infty=0.70$ and 1.301 at 0.71
+(Figure~\ref{fig:naca_CL06}b), so the buffet-limit Mach number is 0.710, where the drag is 61 counts.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{naca_cd_CL06.png}
+    \caption{Drag coefficient.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{naca_mis_CL06.png}
+    \caption{Isentropic Mach number.}
+  \end{subfigure}
+  \caption{NACA 2412 at $C_L=0.6$.}
+  \label{fig:naca_CL06}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{RAE 2822 geometry}\label{app:rae_geom}
+
+The RAE~2822 coordinates are those of the UIUC database~\cite{uiuc}, with a closed, sharp trailing edge.
+The maximum thickness is 12.1\,\% of the chord at $x/c=0.38$, and the maximum camber is 1.26\,\% at
+$x/c=0.76$: the camber is concentrated near the trailing edge. Compared with the NACA~2412
+(Figure~\ref{fig:airfoils}), the upper surface is flatter and the leading-edge radius is larger.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{airfoils.png}
+  \caption{RAE 2822 and NACA 2412 geometries.}
+  \label{fig:airfoils}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{RAE 2822 at \texorpdfstring{$M_\infty=0.7$}{M = 0.7}}\label{app:rae_M07}
+
+The upper surface becomes sonic at $\alpha=0.8^\circ$ ($C_L=0.54$). Up to $2^\circ$, the supersonic
+region recompresses gradually, without a shock; the curve of Figure~\ref{fig:rae_M07}c shows the maximum
+$M_{is}$ there. From $2.5^\circ$, the supersonic region ends
+in a shock, which strengthens and moves towards the trailing edge as the angle increases
+(Figure~\ref{fig:rae_M07}b). The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is 1.281 at $\alpha=3^\circ$
+and 1.368 at $3.5^\circ$, so equation~\eqref{eq:alphabuf} gives $\alpha_{\mathrm{buf}}=3.11^\circ$ and the
+Euler polar $C_{L,\mathrm{buf}}=1.01$ (Figure~\ref{fig:rae_M07}a). The suction peak at the leading edge
+reaches $M_{is}=1.3$ earlier, at $2.78^\circ$, but it recompresses without a shock and is not a shock foot.
+The HSPM + Prandtl--Glauert maximum $M_{is}$ reaches 1.3 at $1.88^\circ$, $C_L=0.67$, beyond the sonic limit
+of the correction ($0.74^\circ$).
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{rae_cl_M07.png}
+    \caption{Lift coefficient.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{rae_cp_M07.png}
+    \caption{Euler pressure coefficient.}
+  \end{subfigure}
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{rae_mis_M07.png}
+    \caption{Isentropic Mach number.}
+  \end{subfigure}
+  \caption{RAE 2822 at $M_\infty=0.7$.}
+  \label{fig:rae_M07}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{RAE 2822 at \texorpdfstring{$C_L=0.6$}{CL = 0.6}}\label{app:rae_CL06}
+
+\subsection{Critical Mach number}
+
+The maximum Euler $M_{is}$ is 0.988 at $M_\infty=0.64$ and 1.002 at 0.66 (Figure~\ref{fig:rae_CL06}b),
+so equation~\eqref{eq:mcr} gives $M_{cr}=0.657$. With HSPM + Prandtl--Glauert, $C_{p,\min}$ reaches
+$C_p^*$ at $M_{cr}=0.597$. Up to $M_\infty=0.70$ the maximum $M_{is}$ barely exceeds 1: the supersonic
+region stays small and closes without a shock.
+
+\subsection{Drag divergence}
+
+The subcritical points ($M_\infty\leq0.64$) give $C_{D0}=6.7$ counts, so the 20-count threshold is
+26.7 counts, crossed between $M_\infty=0.74$ (22.3 counts) and 0.75 (44.8 counts): $M_{DD}=0.742$
+(Figure~\ref{fig:rae_CL06}a). The slope of equation~\eqref{eq:slope} is 0.078 at $M_\infty=0.73$ and
+0.174 at 0.74, which gives $M_{DD}=0.732$. The Korn equation gives $M_{DD}=0.95-0.6/10-0.121=0.769$.
+
+\subsection{Buffet limit}
+
+A shock appears from $M_\infty=0.73$. The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is 1.281 at
+$M_\infty=0.75$ and 1.326 at 0.76 (Figure~\ref{fig:rae_CL06}b), so the buffet-limit Mach number is 0.754.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{rae_cd_CL06.png}
+    \caption{Drag coefficient.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{rae_mis_CL06.png}
+    \caption{Isentropic Mach number.}
+  \end{subfigure}
+  \caption{RAE 2822 at $C_L=0.6$.}
+  \label{fig:rae_CL06}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Comparison of the RAE 2822 with the NACA 2412}\label{app:compare}
+
+At $M_\infty=0.7$, the RAE~2822 reaches buffet at $C_L=1.01$, against 0.65 for the NACA~2412
+(Figure~\ref{fig:compare}a). At $C_L=0.6$, its drag divergence and buffet limit come about 0.05 later in
+Mach (Figure~\ref{fig:compare}b), and at $M_\infty=0.70$ its drag is 6.7 counts against 40 counts for the
+NACA~2412. The RAE~2822 is therefore the airfoil suited to high-speed design. The Prandtl--Glauert
+correction would rank the two airfoils the other way at $M_\infty=0.7$ (buffet at $C_L=0.67$ against
+0.84), which confirms that the transonic comparison requires the Euler solutions.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{cl_M07.png}
+    \caption{Lift coefficient, $M_\infty=0.7$.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{cd_CL06.png}
+    \caption{Drag coefficient, $C_L=0.6$.}
+  \end{subfigure}
+  \caption{RAE 2822 and NACA 2412, Euler.}
+  \label{fig:compare}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Nonlinear vortex lattice method}\label{app:nlvlm}
+
+\subsection{Vortex lattice and coupling with the airfoil polars}
+
+The half wing is covered with $4\times25$ vortex rings, 4 along the chord and 25 along the span, with a
+cosine spacing that refines the rings towards the tip and a symmetry condition at the root. Each
+spanwise row of rings forms a strip $j$, which carries a wake ring. A position along the span is given
+by $\eta=2y/b$, which is 0 at the root and 1 at the tip.
+
+The vortex lattice alone is a linear, inviscid model: it gives the lift coefficient
+$c_{l,\mathrm{inv},j}$ of each strip, including the downwash of the tip vortices, but its lift never
+saturates. The nonlinear coupling makes each strip follow its airfoil polar. From the inviscid lift, the
+strip has an effective angle of attack $\alpha_{e,j}$, at which the polar gives the lift $c_l(\alpha_{e,j})$.
+If the two lifts differ, the strip is rotated by a correction $\Delta\alpha_j$ and the lattice is solved
+again,
+\begin{equation}
+  \alpha_{e,j}=\frac{c_{l,\mathrm{inv},j}}{2\pi\cos\Lambda}-\Delta\alpha_j,\qquad
+  \Delta\alpha_j\leftarrow\Delta\alpha_j+\omega\,\frac{c_l(\alpha_{e,j})-c_{l,\mathrm{inv},j}}{2\pi\cos\Lambda},
+  \label{eq:nlvlm}
+\end{equation}
+where $\Lambda$ is the leading-edge sweep, $2\pi\cos\Lambda$ the lift slope of a strip of a swept wing and
+$\omega$ a relaxation factor. The iterations stop when every strip has the lift of its polar,
+$c_{l,\mathrm{inv},j}=c_l(\alpha_{e,j})$. The $4\times25$ lattice gives the same maximum lift and cruise
+drag as a $10\times80$ lattice to within a fraction of a percent, at a much lower cost.
+
+\subsection{Polars of a swept wing}
+
+On a swept wing, only the velocity component normal to the leading edge acts on the airfoil. The polars
+are therefore computed on the section normal to the leading edge, at the normal Mach number
+$M_n=M_\infty\cos\Lambda$, and simple sweep theory converts them to the streamwise strips of the lattice,
+\begin{equation}
+  \tan\alpha_s=\tan\alpha_n\cos\Lambda,\qquad c_{l,s}=c_{l,n}\cos^2\Lambda,\qquad c_{d,s}=c_{d,n}\cos^3\Lambda.
+  \label{eq:sweep}
+\end{equation}
+The normal section also has a shorter chord, $c\cos\Lambda$, for the same thickness. A streamwise
+thickness ratio of 0.12 therefore needs a normal section of $0.12/\cos\Lambda$, which is 0.132 at
+$\Lambda=25^\circ$: this is why wing~2 uses the thickened RAE~2822. Its normal Mach number is 0.707, and its
+polar is interpolated linearly between the Euler polars of this section at $M_\infty=0.70$ and 0.71.
+
+\subsection{Stall and buffet of a strip}
+
+Each polar carries the angle at which its section stops being usable: the stall angle at
+$M_\infty=0.2$, given by the Valarezo criterion of Appendix~\ref{app:valarezo}, and the buffet onset angle
+at cruise, given by the shock-foot criterion of Appendix~\ref{app:buffet}. Both are converted to streamwise angles
+with equation~\eqref{eq:sweep}. A strip stalls or buffets when its effective angle reaches this onset
+angle, and the margin of the wing is the distance of the most loaded strip from it,
+\begin{equation}
+  \Delta\alpha_{\mathrm{margin}}=\alpha_{\mathrm{onset}}-\max_j\alpha_{e,j},
+  \label{eq:margin}
+\end{equation}
+which is positive as long as no strip has reached its limit.
+
+For the maximum lift, the wing angle of attack is increased until the first strip reaches the stall
+angle, which gives $C_{L,\max}$ and $L_{\max}=q_\infty S\,C_{L,\max}$: this is the critical-section
+method. The position $\eta$ of this first strip tells where the stall starts. For the buffet, the wing is
+evaluated at fixed lift, $C_L=nW/(q_\infty S)$, at the cruise load factor $n=1$ and at the manoeuvre load
+factor, and it is buffet-free if the margin of equation~\eqref{eq:margin} stays above $0.1^\circ$ at both.
+
+\subsection{Drag}
+
+The drag coefficient is the sum of three terms,
+\begin{equation}
+  C_D=\frac{C_L^2}{\pi eA}
+  +\frac{2}{S}\sum_j c_d(\alpha_{e,j})\,S_j
+  +\frac{2}{S}\sum_j 2\cdot1.4\,\frac{0.455}{\left(\log_{10}Re_j\right)^{2.58}}\,S_j,
+  \label{eq:cd3d}
+\end{equation}
+where the sums run over the strips of the half wing, of area $S_j$. The first term is the induced drag,
+with the aspect ratio $A$ and the span efficiency $e$ obtained from a Fourier series fit of the spanload.
+The second is the wave drag, read on the inviscid polar at the effective angle of each strip. The last
+is the friction and form drag of a turbulent flat plate on both sides of each strip, with a form factor
+of 1.4 and the Reynolds number $Re_j$ of the strip chord.
+
+\subsection{Assumptions}
+
+\begin{itemize}
+  \item The wing is isolated and rigid: there is no fuselage, nacelle, tail or trim, and no aeroelastic
+    twist. The reference area is the gross trapezoidal area, and the cruise lift equals the weight.
+  \item Compressibility enters only through the airfoil polars; the lattice itself is incompressible.
+  \item The polars are inviscid, so their drag is the wave drag, and the friction and form drag come
+    only from the flat-plate term of equation~\eqref{eq:cd3d}.
+  \item The atmosphere is standard: $q_\infty=2837$\,Pa at $M_\infty=0.2$ and sea level, and
+    $q_\infty=8793$\,Pa at $M_\infty=0.78$ and 38\,000\,ft.
+\end{itemize}
+
+\subsection{Parametrization and design process}
+
+The planform is a trapezoid with a straight leading edge and an optional crank. It is described by the
+span $b$, the area $S$, the leading-edge sweep $\Lambda$, the root and tip chords $c_r$ and $c_t$, the
+position $\eta_k$ of the crank, whose chord follows from $S$, and the twist at the crank and at the tip.
+The twist is zero at the root and varies linearly in between, and the chord never increases towards the
+tip.
+
+Both wings follow the same two-stage process, starting from a deliberately sub-optimal baseline. The
+first stage varies the global variables one at a time over their range and fixes each at its best
+feasible value before moving to the next. The second stage is a compass search on the shape variables:
+each variable is moved by one step in both directions, any move that improves the objective while
+meeting the constraints is kept, and the steps are halved when no move helps. Designs that violate a
+constraint are rejected, and the sweep is only varied over values for which a polar exists at the
+normal Mach number $M_\infty\cos\Lambda$.
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Wing 1 design}\label{app:wing1}
+
+The sizing stage varies the area, the leading-edge sweep, the span, the taper ratio and the tip twist,
+in this order (Figure~\ref{fig:wing1_sizing}). The lift grows steadily with the area and the span, and
+falls with the sweep. The first designs all stall at the tip and violate the aileron requirement (open
+symbols). The taper ratio and the washout unload the tip and make the design feasible, and the compass
+search then refines the shape up to $L_{\max}=419$\,kN. The whole process takes about a hundred
+evaluations of the NL-VLM.
+
+Figure~\ref{fig:wing1_stall} shows why the final wing stalls inboard. At the maximum lift, its effective
+angle is nearly uniform over the inner part of the span and falls towards the tip, so the first strip to
+reach the stall angle is near mid-span, at $\eta=0.40$, and the aileron span ($\eta\geq0.7$) stays below
+it. The baseline, swept and untwisted, loads its outer sections most and stalls first at $\eta=0.75$, on
+the ailerons. Its stall angle is also lower, because the sweep reduces the streamwise angle of the
+section (equation~\eqref{eq:sweep}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{wing1_sizing.png}
+  \caption{Wing 1: maximum lift along the sizing stage, one variable at a time (open symbols:
+  aileron requirement violated).}
+  \label{fig:wing1_sizing}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth]{wing1_stall.png}
+  \caption{Wing 1: effective angle along the span at the maximum lift (triangles: first stalled strip,
+  dotted lines: stall angle of the polar, vertical line: start of the aileron span).}
+  \label{fig:wing1_stall}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Wing 2 design}\label{app:wing2}
+
+The sizing stage varies the leading-edge sweep, the span, the area, the taper ratio and the tip twist,
+in this order (Figure~\ref{fig:wing2_sizing}). The sweep gives by far the largest drag reduction, since
+it removes the shock, followed by the span. None of these designs meets the buffet requirement at
+1.15\,g (open symbols): the compass search first restores the margin, then reduces the drag to
+14.8\,kN. The whole process takes a little over two hundred evaluations of the NL-VLM.
+
+The final spanload is close to elliptic (Figure~\ref{fig:wing2_details}a), and the drag breakdown shows
+how the drag was reduced: the sweep has removed most of the wave drag of the baseline, and the span has
+reduced the induced drag, which is now the largest term (Figure~\ref{fig:wing2_details}b). The buffet
+margin of the final wing stays positive along the whole span at 1\,g and at 1.15\,g. It is smallest
+near $\eta=0.8$, where the sections are still heavily loaded and the washout is not yet large enough to
+unload them, while the baseline buffets over most of its span in level flight
+(Figure~\ref{fig:wing2_details}c). Repeating the whole design for several required load factors
+(Figure~\ref{fig:wing2_details}d) shows that the drag barely changes up to 1.15\,g, and that no
+feasible design is found from 1.2\,g, where the search shortens the span to gain margin and the drag
+rises.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{wing2_sizing.png}
+  \caption{Wing 2: cruise drag along the sizing stage, one variable at a time (open symbols: buffet
+  requirement violated).}
+  \label{fig:wing2_sizing}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{wing2_spanload.png}
+    \caption{Spanload at cruise.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{wing2_drag.png}
+    \caption{Drag breakdown at cruise.}
+  \end{subfigure}
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{wing2_margin.png}
+    \caption{Buffet margin along the span.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\textwidth}
+    \includegraphics[width=\linewidth]{wing2_tradeoff.png}
+    \caption{Minimum drag against the required load factor.}
+  \end{subfigure}
+  \caption{Wing 2 at $M_\infty=0.78$, 38\,000\,ft.}
+  \label{fig:wing2_details}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------
+\clearpage
+\section{Cross-evaluation and robustness}\label{app:cross}
+
+\subsection{Cross-evaluation}
+
+Each final wing is evaluated at the design point of the other with the same NL-VLM. To separate the
+effect of the planform from that of the airfoil, each wing is also evaluated with the airfoil of the
+other wing. At cruise, the unswept wing~1 uses the Euler polars at $M_\infty=0.78$ of the NACA~2412 and of
+the RAE~2822. At low speed, the RAE~2822 of wing~2 is evaluated with its HSPM + Prandtl--Glauert polar of
+the thickened section at $M_n=0.18$, the only low-speed polar of this section. Table~\ref{tab:cross} gives
+the results.
+
+\begin{table}[H]
+  \centering
+  \caption{Cross-evaluation of the two final wings.}
+  \label{tab:cross}
+  \small
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    Condition & Quantity & Wing 1 & Wing 2 \\
+    \midrule
+    $M_\infty=0.2$, sea level & $L_{\max}$, own airfoil [kN] & 419 & 276 \\
+                              & $L_{\max}$, NACA 2412 on both [kN] & 419 & 335 \\
+                              & First stalled strip $\eta$ & 0.40 & 0.83 \\
+    $M_\infty=0.78$, 38\,000\,ft & $D$, own airfoil [kN] & 37.1 & 14.8 \\
+                                 & $D$, RAE 2822 on both [kN] & 25.6 & 14.8 \\
+                                 & $L/D$, own airfoil & 10.6 & 26.4 \\
+                                 & Buffet onset load factor, own airfoil & 0.27 & 1.18 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At cruise, wing~1 buffets well below 1\,g: its sections see the full Mach number of 0.78, far beyond
+the buffet onset of the NACA~2412, and even the RAE~2822 cannot avoid it without sweep. At low speed,
+wing~2 loses lift both through its planform, since the sweep reduces the lift of its sections, and
+through its airfoil, whose stall comes earlier. Its swept, strongly tapered planform also loads the tip,
+which stalls first despite the washout, on the ailerons.
+
+\subsection{Robustness}
+
+The final designs are evaluated again after small changes of the twist at the crank or at the tip, and,
+for wing~2, of the weight. A positive twist change is nose-up, which reduces the washout.
+Table~\ref{tab:robust} gives the results.
+
+\begin{table}[H]
+  \centering
+  \caption{Robustness of the final designs to small changes (requirements: aileron margin $\geq1^\circ$
+  for wing 1, buffet margin $\geq0.1^\circ$ at 1.15\,g for wing 2).}
+  \label{tab:robust}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Change & \multicolumn{2}{c}{Wing 1} & \multicolumn{2}{c}{Wing 2} \\
+           & $L_{\max}$ [kN] & Aileron margin [deg] & $D$ [kN] & Buffet margin at 1.15\,g [deg] \\
+    \midrule
+    None (final design)        & 418.9 & 1.00 & 14.85 & 0.10 \\
+    Crank twist $-0.5^\circ$   & 420.1 & 0.92 & 14.85 & 0.12 \\
+    Crank twist $+0.5^\circ$   & 417.8 & 1.07 & 14.85 & 0.09 \\
+    Tip twist $-0.5^\circ$     & 418.3 & 1.10 & 14.85 & 0.18 \\
+    Tip twist $+0.5^\circ$     & 419.5 & 0.91 & 14.85 & 0.02 \\
+    Weight $\times0.95$        & --    & --   & 13.78 & 0.32 \\
+    Weight $\times1.05$        & --    & --   & 16.02 & $-0.12$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The lift and the drag hardly change, but the margins do: since both designs sit exactly on their
+requirement, a twist change in one direction or a heavier aircraft is enough to violate it.
+
+\end{document}
