@@ -37,3 +37,4 @@ HW2/report/*.lot
 HW2/report/*.out
 HW2/report/*.toc
 HW2/report/*.log
+.claude/worktrees/

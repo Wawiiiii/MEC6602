@@ -1,0 +1,4 @@
+rae2822t132_euler_M0.70.dat: 13.2 % thick variant (thickness x 1.0899, camber unchanged), 2D Euler (HW2 solver, 2nd-order Roe/MUSCL Hemker-Koren, BDF1+GMRES, residual drop 1e-10), mesh rae2822t132_513x257 (O-grid, 513 wall nodes, first cell 0.001 c, far field ~58 c), M 0.70.
+cd = inviscid (wave + numerical) drag, NO friction. Normal-section quantities (no sweep conversion).
+flag = 1 at and beyond the buffet (upper-surface isentropic Mach at the shock foot = 1.3) onset alpha = 2.808 deg; the onset row is interpolated (not a run). Negative angles: lower-surface shocks are NOT flagged (flag only for the positive-alpha onset, as the NL-VLM takes the first flagged angle as onset).
+Convergence: every run reached a residual drop of 1e-10 except: none

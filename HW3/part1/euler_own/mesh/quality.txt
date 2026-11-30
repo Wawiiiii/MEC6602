@@ -1,0 +1,20 @@
+rae2822_257x129: 257 x 129 nodes, settings {'n': 257, 'te': 4, 'nj': 129, 'le': 0.001, 'h0': 0.002, 'g': 1.06}
+    n_cells                          32768
+    n_invalid                        0
+    min_sin_corner_angle             0.07569573386285443
+    max_wall_orthogonality_dev_deg   0.18631540607797326
+    first_cell_min                   0.001999999999999976
+    first_cell_max                   0.002000000000000096
+    max_j_stretching                 1.1429908462345182
+    farfield_radius_min              55.683258971226536
+    farfield_radius_max              57.39156756249337
+rae2822_513x257: 513 x 257 nodes, settings {'n': 513, 'te': 4, 'nj': 257, 'le': 0.0005, 'h0': 0.001, 'g': 1.0295630140987}
+    n_cells                          131072
+    n_invalid                        0
+    min_sin_corner_angle             0.07568898857240629
+    max_wall_orthogonality_dev_deg   0.06906416205602255
+    first_cell_min                   0.0009999999999999857
+    first_cell_max                   0.0010000000000000093
+    max_j_stretching                 1.0687114348455615
+    farfield_radius_min              56.55708114872618
+    farfield_radius_max              58.55898572102579

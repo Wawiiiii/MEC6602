@@ -1,0 +1,10 @@
+rae2822t132_513x257: 513 x 257 nodes, settings {'n': 513, 'te': 4, 'nj': 257, 'le': 0.0005, 'h0': 0.001, 'g': 1.0295630140987, 'geo': 'rae2822t132.dat'}
+    n_cells                          131072
+    n_invalid                        0
+    min_sin_corner_angle             0.08242423958290108
+    max_wall_orthogonality_dev_deg   0.0624607711593483
+    first_cell_min                   0.0009999999999999439
+    first_cell_max                   0.0010000000000000447
+    max_j_stretching                 1.0682836445205572
+    farfield_radius_min              56.578680580378766
+    farfield_radius_max              58.5631117751533

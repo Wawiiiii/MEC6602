@@ -1,0 +1,5 @@
+rae2822_euler_M0.20.dat: RAE 2822 (t/c 12.1 %), 2D Euler (HW2 solver, 2nd-order Roe/MUSCL Hemker-Koren, BDF1+GMRES, residual drop 1e-10), mesh rae2822_513x257 (O-grid, 513 wall nodes, first cell 0.001 c, far field ~58 c), M 0.20.
+cd = inviscid (wave + numerical) drag, NO friction. Normal-section quantities (no sweep conversion).
+flag = 1 at and beyond the stall (Valarezo, Cp_TE - Cp_peak = 14) onset alpha = 11.030 deg; the onset row is interpolated (not a run). Negative angles: lower-surface shocks are NOT flagged (flag only for the positive-alpha onset, as the NL-VLM takes the first flagged angle as onset).
+Convergence: every run reached a residual drop of 1e-10 except: alpha +15.00 (residual stalled at a drop of 2.6e-06; CL varies by 5.5e-05 and CD by 8.0e-06 over the last 10 iterations: kept, flagged (above the 1e-5 rule))
+Left out (residual did not converge, drop >= 1e-3, forces meaningless): alpha +16.00 (drop 1.1e-02)
