@@ -75,7 +75,7 @@ corrected to the Mach number of each case with the Prandtl--Glauert rule, as des
 Appendix~\ref{app:hspm}. The 2D Euler equations are solved with an implicit finite-volume Euler solver.
 
 The limits of each airfoil are read from the surface pressure and the drag of these solutions.
-Appendix~\ref{app:valarezo} gives the Valarezo criterion used for the maximum lift,
+Appendix~\ref{app:valarezo} gives the Valarezo--Chin criterion~\cite{valarezo} used for the maximum lift,
 Appendix~\ref{app:buffet} the criterion on the isentropic Mach number at the shock foot used for the
 buffet onset, and Appendix~\ref{app:dragrise} the evaluation of the critical and drag-divergence Mach
 numbers on a fixed-lift Mach sweep.
@@ -223,9 +223,11 @@ stall angle of the streamwise sections. A larger span then increases the lift fu
 and washout move the first stall inboard.
 
 The final wing is unswept, with $b=24.5$\,m, $S=75$\,m$^2$, a taper ratio of 0.6 and a small washout at
-the tip. It gives $L_{\max}=419$\,kN, and its first strip stalls near mid-span, with a stall margin left
-on the ailerons. Without this requirement, the process reaches a slightly higher lift, but the whole
-span then stalls almost at once: a docile, inboard stall costs little maximum lift.
+the tip. It gives $L_{\max}=419$\,kN. Figure~\ref{fig:wing1_stall} compares the spanwise effective angles
+at maximum lift. The first stalled strip moves from the ailerons at $\eta=0.75$ to $\eta=0.40$, where
+$\eta=2y/b$. The final wing keeps a stall margin over the aileron span ($\eta\geq0.7$). Relaxing the
+aileron requirement gives a slightly higher lift, with stall starting almost simultaneously across
+the span.
 
 \subsection{\texorpdfstring{Wing 2: minimum drag at $M_\infty=0.78$}{Wing 2: minimum drag at M = 0.78}}
 
@@ -238,7 +240,7 @@ induced drag. The area, taper and washout then reduce the drag a little more, an
 meets the buffet requirement while reducing the drag further. Appendix~\ref{app:wing2} shows each stage
 of the process.
 
-The final wing has $\Lambda=25^\circ$, $b=25$\,m, $S=75$\,m$^2$, a crank at $\eta=2y/b=0.61$, a taper ratio of
+The final wing has $\Lambda=25^\circ$, $b=25$\,m, $S=75$\,m$^2$, a crank at $\eta=0.61$, a taper ratio of
 0.29, and a washout that increases towards the tip. Its drag is 14.8\,kN, about half that of the
 baseline. Its spanload is close to elliptic and its wave drag is small, so the remaining drag is mostly
 induced drag, limited by the span.
@@ -250,6 +252,31 @@ section limits the lift of the most loaded strips, and at the maximum area the b
 buffet at $n=1.19$; a load factor of 1.3 would need a larger area than allowed. The final wing is
 therefore designed for $n=1.15$, the largest round value that can be met, and its buffet onset is at
 $n=1.18$. This margin costs almost no drag compared with a design constrained at 1\,g only.
+
+\begin{samepage}
+Figure~\ref{fig:wing2_margin} shows the difference between the buffet onset angle and the effective
+angle along the span. The baseline exceeds the buffet onset angle over most of the span at 1\,g. The
+final wing keeps a positive margin everywhere at 1.15\,g, with its smallest margin near $\eta=0.8$.
+\par
+\end{samepage}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[height=0.71\linewidth]{wing1_stall.png}
+    \caption{Wing 1 stall at maximum lift. Triangles mark the first stalled strips, dotted lines
+    show the stall angles, and the vertical line marks the start of the aileron span.}
+    \label{fig:wing1_stall}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[height=0.71\linewidth]{wing2_margin.png}
+    \caption{Wing 2 buffet margin at cruise. The horizontal line marks buffet onset.}
+    \label{fig:wing2_margin}
+  \end{subfigure}
+  \caption{Spanwise stall and buffet behaviour of the baseline and final wings.}
+\end{figure}
 
 \subsection{Cross-evaluation}
 
@@ -288,13 +315,14 @@ report.\par}
 \phantomsection
 \addcontentsline{toc}{section}{References}
 \begin{thebibliography}{99}
-\bibitem{uiuc} M.~S. Selig, \emph{UIUC Airfoil Coordinates Database}, University of Illinois at Urbana-Champaign,
-\url{https://m-selig.ae.illinois.edu/ads/coord_database.html} (RAE 2822 coordinates, accessed November 2026).
 \bibitem{valarezo} W.~O. Valarezo and V.~D. Chin, ``Method for the prediction of wing maximum lift,''
 \emph{Journal of Aircraft}, vol.~31, no.~1, pp.~103--109, 1994.
+\href{https://doi.org/10.2514/3.46461}{doi:10.2514/3.46461}.
 \bibitem{agard138} P.~H. Cook, M.~A. McDonald and M.~C.~P. Firmin, ``Aerofoil RAE 2822 -- pressure distributions,
 and boundary layer and wake measurements,'' in \emph{Experimental Data Base for Computer Program Assessment},
-AGARD AR-138, 1979.
+AGARD AR-138, chapter~6, 1979.
+\bibitem{uiuc} M.~S. Selig, \emph{UIUC Airfoil Coordinates Database}, University of Illinois at Urbana-Champaign,
+\url{https://m-selig.ae.illinois.edu/ads/coord_database.html} (RAE 2822 coordinates, accessed November 2026).
 \end{thebibliography}
 
 \appendix
@@ -554,21 +582,21 @@ correction.
 \subsection{Critical Mach number}
 
 The maximum Euler $M_{is}$ is 0.976 at $M_\infty=0.62$ and 1.030 at
-0.64 (Figure~\ref{fig:naca_CL06}b), so equation~\eqref{eq:mcr} gives $M_{cr}=0.629$. With HSPM +
+0.64 (Figure~\ref{fig:naca_mis_CL06}), so equation~\eqref{eq:mcr} gives $M_{cr}=0.629$. With HSPM +
 Prandtl--Glauert, $C_{p,\min}$ reaches $C_p^*$ at $M_{cr}=0.648$.
 
 \subsection{Drag divergence}
 
 The subcritical points ($M_\infty\leq0.62$) give $C_{D0}=2.7$ counts, so the
 20-count threshold is 22.7 counts, crossed between $M_\infty=0.69$ (22.5 counts) and 0.70 (39.5 counts):
-$M_{DD}=0.690$ (Figure~\ref{fig:naca_CL06}a). The slope of equation~\eqref{eq:slope} is 0.088 at
+$M_{DD}=0.690$ (Figure~\ref{fig:naca_CL06}a). The slope from equation~\eqref{eq:slope} is 0.088 at
 $M_\infty=0.68$ and 0.144 at 0.69, which gives $M_{DD}=0.682$. The Korn equation gives
 $M_{DD}=0.87-0.6/10-0.12=0.690$.
 
 \subsection{Buffet limit}
 
 The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is 1.273 at $M_\infty=0.70$ and 1.301 at 0.71
-(Figure~\ref{fig:naca_CL06}b), so the buffet-limit Mach number is 0.710, where the drag is 61 counts.
+(Figure~\ref{fig:naca_mis_CL06}), so the buffet-limit Mach number is 0.710, where the drag is 61 counts.
 
 \begin{figure}[H]
   \centering
@@ -579,6 +607,7 @@ The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is 1.273 at $M_\infty=0.70$ an
   \begin{subfigure}{0.48\textwidth}
     \includegraphics[width=\linewidth]{naca_mis_CL06.png}
     \caption{Isentropic Mach number.}
+    \label{fig:naca_mis_CL06}
   \end{subfigure}
   \caption{NACA 2412 at $C_L=0.6$.}
   \label{fig:naca_CL06}
@@ -639,7 +668,7 @@ of the correction ($0.74^\circ$).
 
 \subsection{Critical Mach number}
 
-The maximum Euler $M_{is}$ is 0.988 at $M_\infty=0.64$ and 1.002 at 0.66 (Figure~\ref{fig:rae_CL06}b),
+The maximum Euler $M_{is}$ is 0.988 at $M_\infty=0.64$ and 1.002 at 0.66 (Figure~\ref{fig:rae_mis_CL06}),
 so equation~\eqref{eq:mcr} gives $M_{cr}=0.657$. With HSPM + Prandtl--Glauert, $C_{p,\min}$ reaches
 $C_p^*$ at $M_{cr}=0.597$. Up to $M_\infty=0.70$ the maximum $M_{is}$ barely exceeds 1: the supersonic
 region stays small and closes without a shock.
@@ -648,13 +677,13 @@ region stays small and closes without a shock.
 
 The subcritical points ($M_\infty\leq0.64$) give $C_{D0}=6.7$ counts, so the 20-count threshold is
 26.7 counts, crossed between $M_\infty=0.74$ (22.3 counts) and 0.75 (44.8 counts): $M_{DD}=0.742$
-(Figure~\ref{fig:rae_CL06}a). The slope of equation~\eqref{eq:slope} is 0.078 at $M_\infty=0.73$ and
+(Figure~\ref{fig:rae_CL06}a). The slope from equation~\eqref{eq:slope} is 0.078 at $M_\infty=0.73$ and
 0.174 at 0.74, which gives $M_{DD}=0.732$. The Korn equation gives $M_{DD}=0.95-0.6/10-0.121=0.769$.
 
 \subsection{Buffet limit}
 
 A shock appears from $M_\infty=0.73$. The shock-foot Mach number ($M_{is,\mathrm{sf}}$) is 1.281 at
-$M_\infty=0.75$ and 1.326 at 0.76 (Figure~\ref{fig:rae_CL06}b), so the buffet-limit Mach number is 0.754.
+$M_\infty=0.75$ and 1.326 at 0.76 (Figure~\ref{fig:rae_mis_CL06}), so the buffet-limit Mach number is 0.754.
 
 \begin{figure}[H]
   \centering
@@ -665,6 +694,7 @@ $M_\infty=0.75$ and 1.326 at 0.76 (Figure~\ref{fig:rae_CL06}b), so the buffet-li
   \begin{subfigure}{0.48\textwidth}
     \includegraphics[width=\linewidth]{rae_mis_CL06.png}
     \caption{Isentropic Mach number.}
+    \label{fig:rae_mis_CL06}
   \end{subfigure}
   \caption{RAE 2822 at $C_L=0.6$.}
   \label{fig:rae_CL06}
@@ -675,9 +705,11 @@ $M_\infty=0.75$ and 1.326 at 0.76 (Figure~\ref{fig:rae_CL06}b), so the buffet-li
 \section{Comparison of the RAE 2822 with the NACA 2412}\label{app:compare}
 
 At $M_\infty=0.7$, the RAE~2822 reaches buffet at $C_L=1.01$, against 0.65 for the NACA~2412
-(Figure~\ref{fig:compare}a). At $C_L=0.6$, its drag divergence and buffet limit come about 0.05 later in
-Mach (Figure~\ref{fig:compare}b), and at $M_\infty=0.70$ its drag is 6.7 counts against 40 counts for the
-NACA~2412. The RAE~2822 is therefore the airfoil suited to high-speed design. The Prandtl--Glauert
+(Figure~\ref{fig:compare}a). At $C_L=0.6$, its drag divergence comes about 0.05 later in Mach, and at
+$M_\infty=0.70$ its drag is 6.7 counts against 40 counts for the NACA~2412 (Figure~\ref{fig:compare}b).
+The buffet-limit Mach number rises from 0.710 for the NACA~2412 to 0.754 for the RAE~2822
+(Figures~\ref{fig:naca_mis_CL06} and~\ref{fig:rae_mis_CL06}). The RAE~2822 is therefore the airfoil suited
+to high-speed design. The Prandtl--Glauert
 correction would rank the two airfoils the other way at $M_\infty=0.7$ (buffet at $C_L=0.67$ against
 0.84), which confirms that the transonic comparison requires the Euler solutions.
 
@@ -809,12 +841,10 @@ symbols). The taper ratio and the washout unload the tip and make the design fea
 search then refines the shape up to $L_{\max}=419$\,kN. The whole process takes about a hundred
 evaluations of the NL-VLM.
 
-Figure~\ref{fig:wing1_stall} shows why the final wing stalls inboard. At the maximum lift, its effective
-angle is nearly uniform over the inner part of the span and falls towards the tip, so the first strip to
-reach the stall angle is near mid-span, at $\eta=0.40$, and the aileron span ($\eta\geq0.7$) stays below
-it. The baseline, swept and untwisted, loads its outer sections most and stalls first at $\eta=0.75$, on
-the ailerons. Its stall angle is also lower, because the sweep reduces the streamwise angle of the
-section (equation~\eqref{eq:sweep}).
+At maximum lift, the final wing's effective angle is nearly uniform over the inner span and falls
+towards the tip (Figure~\ref{fig:wing1_stall}). The swept, untwisted baseline loads its outer sections
+most. Its stall angle is also lower because sweep reduces the streamwise angle of the section
+(equation~\eqref{eq:sweep}).
 
 \begin{figure}[H]
   \centering
@@ -822,14 +852,6 @@ section (equation~\eqref{eq:sweep}).
   \caption{Wing 1: maximum lift along the sizing stage, one variable at a time (open symbols:
   aileron requirement violated).}
   \label{fig:wing1_sizing}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.48\textwidth]{wing1_stall.png}
-  \caption{Wing 1: effective angle along the span at the maximum lift (triangles: first stalled strip,
-  dotted lines: stall angle of the polar, vertical line: start of the aileron span).}
-  \label{fig:wing1_stall}
 \end{figure}
 
 % ---------------------------------------------------------------------------------------------
@@ -842,16 +864,14 @@ it removes the shock, followed by the span. None of these designs meets the buff
 1.15\,g (open symbols): the compass search first restores the margin, then reduces the drag to
 14.8\,kN. The whole process takes a little over two hundred evaluations of the NL-VLM.
 
-The final spanload is close to elliptic (Figure~\ref{fig:wing2_details}a), and the drag breakdown shows
+The final spanload is close to elliptic (Figure~\ref{fig:wing2_spanload}), and the drag breakdown shows
 how the drag was reduced: the sweep has removed most of the wave drag of the baseline, and the span has
-reduced the induced drag, which is now the largest term (Figure~\ref{fig:wing2_details}b). The buffet
-margin of the final wing stays positive along the whole span at 1\,g and at 1.15\,g. It is smallest
-near $\eta=0.8$, where the sections are still heavily loaded and the washout is not yet large enough to
-unload them, while the baseline buffets over most of its span in level flight
-(Figure~\ref{fig:wing2_details}c). Repeating the whole design for several required load factors
-(Figure~\ref{fig:wing2_details}d) shows that the drag barely changes up to 1.15\,g, and that no
-feasible design is found from 1.2\,g, where the search shortens the span to gain margin and the drag
-rises.
+reduced the induced drag, which is now the largest term (Figure~\ref{fig:wing2_drag}). The final wing's
+buffet margin is smallest near $\eta=0.8$, where the sections are still heavily loaded and the washout
+is not yet large enough to unload them (Figure~\ref{fig:wing2_margin}). Repeating the whole design for
+several required load factors (Figure~\ref{fig:wing2_tradeoff}) shows that the drag barely changes up
+to 1.15\,g. At 1.2\,g and above, the search finds no feasible design, shortening the span to gain
+margin and increasing drag.
 
 \begin{figure}[H]
   \centering
@@ -866,21 +886,20 @@ rises.
   \begin{subfigure}{0.48\textwidth}
     \includegraphics[width=\linewidth]{wing2_spanload.png}
     \caption{Spanload at cruise.}
+    \label{fig:wing2_spanload}
   \end{subfigure}\hfill
   \begin{subfigure}{0.48\textwidth}
     \includegraphics[width=\linewidth]{wing2_drag.png}
     \caption{Drag breakdown at cruise.}
+    \label{fig:wing2_drag}
   \end{subfigure}
-  \begin{subfigure}{0.48\textwidth}
-    \includegraphics[width=\linewidth]{wing2_margin.png}
-    \caption{Buffet margin along the span.}
-  \end{subfigure}\hfill
+  \par\medskip
   \begin{subfigure}{0.48\textwidth}
     \includegraphics[width=\linewidth]{wing2_tradeoff.png}
     \caption{Minimum drag against the required load factor.}
+    \label{fig:wing2_tradeoff}
   \end{subfigure}
   \caption{Wing 2 at $M_\infty=0.78$, 38\,000\,ft.}
-  \label{fig:wing2_details}
 \end{figure}
 
 % ---------------------------------------------------------------------------------------------
